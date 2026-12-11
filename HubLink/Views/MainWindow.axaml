@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="HubLink.Views.MainWindow"
+        Title="HubLink - Regional Logistics Data Exchange"
+        Width="1000" Height="720" MinWidth="820" MinHeight="560">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="16">
+
+    <!-- Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+      <StackPanel>
+        <TextBlock Text="HubLink Shipment Monitor" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock FontSize="12" Foreground="#555">
+          <Run Text="Branch: " /><Run Text="{Binding BranchCode}" FontWeight="SemiBold" />
+        </TextBlock>
+        <TextBlock Text="{Binding ServiceAddress, StringFormat='Request: {0}'}" FontSize="12" Foreground="#555" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshCommand}"
+              VerticalAlignment="Center" Padding="18,8" />
+    </Grid>
+
+    <!-- Loading indicator -->
+    <ProgressBar Grid.Row="1" IsIndeterminate="True" IsVisible="{Binding IsLoading}" Margin="0,0,0,8" />
+
+    <!-- Error banner with Retry -->
+    <Border Grid.Row="2" IsVisible="{Binding HasError}" Background="#FDECEA" BorderBrush="#E57373"
+            BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#7F1D1D" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="Retry" Command="{Binding RefreshCommand}" Margin="12,0,0,0" />
+      </Grid>
+    </Border>
+
+    <!-- Previously-loaded data notice -->
+    <Border Grid.Row="3" IsVisible="{Binding IsStale}" Background="#FFF4D6" BorderBrush="#E0A800"
+            BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+      <TextBlock Text="{Binding StaleNotice}" TextWrapping="Wrap" Foreground="#5C4400" />
+    </Border>
+
+    <!-- Summary + filter/export toolbar -->
+    <StackPanel Grid.Row="4" Spacing="10" Margin="0,0,0,8">
+      <TextBlock Text="{Binding SummaryTitle}" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Border Background="#EEF2F7" CornerRadius="6" Padding="14,8" MinWidth="110">
+          <StackPanel><TextBlock Text="{Binding TotalCount}" FontSize="22" FontWeight="Bold" /><TextBlock Text="Total" /></StackPanel>
+        </Border>
+        <Border Background="#EEF2F7" CornerRadius="6" Padding="14,8" MinWidth="110">
+          <StackPanel><TextBlock Text="{Binding PendingCount}" FontSize="22" FontWeight="Bold" /><TextBlock Text="Pending" /></StackPanel>
+        </Border>
+        <Border Background="#EEF2F7" CornerRadius="6" Padding="14,8" MinWidth="110">
+          <StackPanel><TextBlock Text="{Binding InTransitCount}" FontSize="22" FontWeight="Bold" /><TextBlock Text="InTransit" /></StackPanel>
+        </Border>
+        <Border Background="#EEF2F7" CornerRadius="6" Padding="14,8" MinWidth="110">
+          <StackPanel><TextBlock Text="{Binding DeliveredCount}" FontSize="22" FontWeight="Bold" /><TextBlock Text="Delivered" /></StackPanel>
+        </Border>
+        <Border Background="#EEF2F7" CornerRadius="6" Padding="14,8" MinWidth="110">
+          <StackPanel><TextBlock Text="{Binding ExceptionCount}" FontSize="22" FontWeight="Bold" /><TextBlock Text="Exception" /></StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="Filter by status:" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" MinWidth="150" />
+        <Button Content="Export to CSV..." Command="{Binding ExportCommand}" Margin="16,0,0,0" />
+        <TextBlock Text="{Binding LastRetrievedText}" VerticalAlignment="Center" Foreground="#555" Margin="16,0,0,0" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Shipment grid -->
+    <Panel Grid.Row="5">
+      <DataGrid ItemsSource="{Binding VisibleShipments}" AutoGenerateColumns="False" IsReadOnly="True"
+                CanUserSortColumns="True" CanUserResizeColumns="True" GridLinesVisibility="Horizontal">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Tracking Number" Binding="{Binding TrackingNumber}" Width="130" />
+          <DataGridTextColumn Header="Origin" Binding="{Binding Origin}" Width="*" />
+          <DataGridTextColumn Header="Destination" Binding="{Binding Destination}" Width="*" />
+          <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110" />
+          <DataGridTextColumn Header="Last Updated (UTC)"
+                              Binding="{Binding LastUpdatedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"
+                              Width="170" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Text="{Binding EmptyMessage}" IsVisible="{Binding HasEmptyMessage}" TextWrapping="Wrap"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#555" FontSize="15"
+                 Margin="40" />
+    </Panel>
+
+    <!-- Status bar -->
+    <StackPanel Grid.Row="6" Spacing="2" Margin="0,8,0,0">
+      <TextBlock Text="{Binding StatusMessage}" />
+      <TextBlock Text="{Binding ExportMessage}" TextWrapping="Wrap" Classes.error="{Binding ExportIsError}">
+        <TextBlock.Styles>
+          <Style Selector="TextBlock"><Setter Property="Foreground" Value="#1B5E20" /></Style>
+          <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="#B71C1C" /></Style>
+        </TextBlock.Styles>
+      </TextBlock>
+    </StackPanel>
+  </Grid>
+</Window>
